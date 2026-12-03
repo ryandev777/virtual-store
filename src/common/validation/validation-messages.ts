@@ -15,6 +15,8 @@ export const ValidationMessage = {
   ARRAY: 'deve ser uma lista.',
   ARRAY_MIN_SIZE: 'deve ter pelo menos $constraint1 item(ns).',
   ARRAY_MAX_SIZE: 'deve ter no máximo $constraint1 itens.',
+  ARRAY_UNIQUE_PRODUCT:
+    'não pode repetir o mesmo produto. Use o campo quantity.',
   OBJECT: 'deve ser um objeto.',
   NOT_ALLOWED: 'não é permitido.',
 } as const;
