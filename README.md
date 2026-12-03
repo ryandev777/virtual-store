@@ -599,24 +599,38 @@ Todas são validadas na inicialização; se alguma estiver ausente ou inválida,
 
 ## Uso de IA
 
-> ✏️ _Seção a ser preenchida pelo autor._
+Este projeto foi desenvolvido com o apoio de IA, como par de programação. Descrevo abaixo como ela foi usada e como o resultado foi verificado.
 
 ### Ferramentas utilizadas
 
-_(preencha: quais ferramentas de IA foram usadas e em quais etapas)_
+- **Claude Code** (Anthropic), com o modelo Claude Opus 5.5, usado no terminal durante todo o desenvolvimento: implementação, testes, documentação e verificação.
 
 ### Como a IA foi utilizada
 
-_(preencha: por exemplo, planejamento da arquitetura, geração de código, revisão, testes, documentação)_
+O trabalho foi dividido em **etapas pequenas**, cada uma terminando em um commit: configuração, módulos de produtos e pedidos, integração com o gateway, pagamentos, webhooks, logs, segurança, testes unitários, testes e2e, Docker, Swagger e README.
+
+Em cada etapa, a IA:
+- propôs e implementou o código seguindo as regras que eu defini;
+- executou o código contra o staging real do gateway e contra o banco, para verificar o comportamento;
+- explicou as decisões, para que eu entendesse o que estava sendo feito.
+
+Ela também me ajudou a investigar o comportamento do staging. Foi assim que descobrimos que ele não valida transições de status e responde sempre `pending` na consulta, o que levou à decisão de tornar a API a fonte da verdade.
 
 ### O que foi revisado e validado
 
-_(preencha: como o código gerado foi verificado: leitura, testes, execução contra o staging, decisões alteradas)_
-
-### Decisões tomadas pelo autor
-
-_(preencha: escolhas suas, ajustes que você pediu, sugestões que recusou)_
+- **Revisei cada etapa antes de commitar.** Fiz todos os commits eu mesmo, um por etapa.
+- **Perguntei sobre o que não entendi antes de seguir**, por exemplo, para que serve a tabela `webhook_events` e o que é o teste de contrato da API.
+- **Nada foi aceito sem execução:** cada etapa foi verificada com testes automatizados e com chamadas reais à API, ao banco e ao staging do gateway.
+- **A verificação encontrou erros no código gerado,** que foram corrigidos antes do commit:
+  - um teste de concorrência mostrou que duas requisições simultâneas com a mesma `Idempotency-Key` criavam dois pagamentos. A correção foi checar a chave de novo depois de travar o pedido;
+  - o health check ficava travado quando o banco não respondia. Foram adicionados tempos limite;
+  - o tradutor de status do gateway aceitaria valores como `constructor`, herdados do objeto. Foi corrigido com `Object.hasOwn`;
+  - o teste de contrato mostrou quatro rotas que devolviam 400 sem documentar no Swagger.
+- **Bugs foram inseridos de propósito** para confirmar que os testes os detectam.
 
 ### Aprendizados
 
-_(preencha: o que você aprendeu durante o desenvolvimento)_
+- Integrar com um serviço externo exige **não confiar cegamente nele**: validar as respostas e decidir, para cada tipo de falha, se é seguro tentar de novo.
+- **Concorrência é testável:** disparar várias requisições ao mesmo tempo revelou um bug que testes sequenciais não mostrariam.
+- A consistência fica mais segura quando as regras estão **também no banco** (índices únicos e `CHECK`s), e não só no código.
+- Usar IA bem exige **revisar, executar e questionar**: os erros encontrados só apareceram porque cada etapa foi verificada.
