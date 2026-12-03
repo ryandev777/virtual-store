@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { createValidationPipe } from './common/validation/validation.pipe';
 import { EnvironmentVariables } from './config/environment';
 import { envValidationSchema } from './config/env.validation';
 import { buildDataSourceOptions } from './database/database-options';
@@ -24,6 +27,10 @@ import { buildDataSourceOptions } from './database/database-options';
           DB_NAME: config.get('DB_NAME', { infer: true }),
         }),
     }),
+  ],
+  providers: [
+    { provide: APP_PIPE, useFactory: createValidationPipe },
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
   ],
 })
 export class AppModule {}
