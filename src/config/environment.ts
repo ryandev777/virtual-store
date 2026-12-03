@@ -23,6 +23,7 @@ export interface EnvironmentVariables extends DatabaseVariables {
   LOG_LEVEL: string;
   LOG_FORMAT: LogFormat;
   CORS_ORIGINS: string;
+  TRUST_PROXY: boolean;
   THROTTLE_TTL_MS: number;
   THROTTLE_LIMIT: number;
   API_KEY: string;

@@ -1,5 +1,6 @@
 import { Controller, Get, HttpStatus } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { Public } from '../../../common/auth/public.decorator';
 import { ApiErrorResponses } from '../../../common/swagger/api-error-response.decorator';
 import { SwaggerTag } from '../../../config/swagger.config';
@@ -13,10 +14,11 @@ export class HealthController {
 
   @Get()
   @Public()
+  @SkipThrottle()
   @ApiOperation({
     summary: 'Verifica se a API está saudável',
     description:
-      'Público, sem API key. Executa uma consulta simples no banco de dados. Usado pelo healthcheck do Docker e por monitoramentos.',
+      'Público, sem API key e sem limite de requisições. Executa uma consulta simples no banco de dados. Usado pelo healthcheck do Docker e por monitoramentos.',
   })
   @ApiOkResponse({ description: 'API e banco operacionais.', type: HealthView })
   @ApiErrorResponses({

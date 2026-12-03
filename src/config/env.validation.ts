@@ -31,6 +31,7 @@ export const envValidationSchema = Joi.object<EnvironmentVariables, true>({
     .valid(...Object.values(LogFormat))
     .default(LogFormat.Json),
   CORS_ORIGINS: Joi.string().default('*'),
+  TRUST_PROXY: Joi.boolean().default(false),
   THROTTLE_TTL_MS: Joi.number().integer().min(1000).default(60000),
   THROTTLE_LIMIT: Joi.number().integer().min(1).default(100),
   API_KEY: Joi.string().min(MIN_SECRET_LENGTH).required(),
