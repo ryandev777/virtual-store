@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { PageViewOf } from '../../../common/views/page.view';
+import { Payment } from '../../payments/models/payment.entity';
+import { PaymentView } from '../../payments/views/payment.view';
 import { OrderItem } from '../models/order-item.entity';
 import { OrderStatus } from '../models/order-status.enum';
 import { Order } from '../models/order.entity';
@@ -87,6 +89,14 @@ export class OrderView {
   items!: OrderItemView[];
 
   @ApiProperty({
+    description:
+      'Pagamento mais recente do pedido. Nulo enquanto nenhum pagamento foi criado.',
+    type: PaymentView,
+    nullable: true,
+  })
+  currentPayment!: PaymentView | null;
+
+  @ApiProperty({
     description: 'Data de criação.',
     example: '2026-12-04T15:30:00.000Z',
   })
@@ -106,9 +116,17 @@ export class OrderView {
       status: order.status,
       totalCents: order.totalCents,
       items: order.items.map((item) => OrderItemView.fromEntity(item)),
+      currentPayment: OrderView.toCurrentPayment(order.payments),
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
     };
+  }
+
+  private static toCurrentPayment(payments: Payment[]): PaymentView | null {
+    const latest = [...payments].sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    )[0];
+    return latest ? PaymentView.fromEntity(latest) : null;
   }
 }
 

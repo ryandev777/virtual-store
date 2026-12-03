@@ -8,6 +8,7 @@ import {
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import { Order } from '../../orders/models/order.entity';
@@ -21,6 +22,7 @@ export const ACTIVE_PAYMENT_STATUSES = [
 ] as const;
 
 export const ONE_ACTIVE_PAYMENT_PER_ORDER_INDEX = 'uq_payments_order_id_active';
+export const IDEMPOTENCY_KEY_CONSTRAINT = 'uq_payments_idempotency_key';
 
 @Entity('payments')
 @Index(['orderId'])
@@ -30,6 +32,7 @@ export const ONE_ACTIVE_PAYMENT_PER_ORDER_INDEX = 'uq_payments_order_id_active';
   unique: true,
   where: `"status" IN ('pending', 'approved')`,
 })
+@Unique(IDEMPOTENCY_KEY_CONSTRAINT, ['idempotencyKey'])
 @Check('chk_payments_amount_cents_positive', '"amount_cents" > 0')
 export class Payment {
   @PrimaryGeneratedColumn('uuid')
@@ -66,7 +69,7 @@ export class Payment {
   @Column({ type: 'text', nullable: true })
   pixCode!: string | null;
 
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ type: 'varchar', length: 255 })
   idempotencyKey!: string;
 
   @Column({ type: 'char', length: 64 })

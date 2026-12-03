@@ -16,6 +16,7 @@ import {
 
 const ORDER_RELATIONS: FindOptionsRelations<Order> = {
   items: { product: true },
+  payments: true,
 };
 
 @Injectable()
