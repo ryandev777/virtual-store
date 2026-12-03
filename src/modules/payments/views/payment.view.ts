@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { PageViewOf } from '../../../common/views/page.view';
 import { PaymentMethod } from '../models/payment-method.enum';
 import { PaymentStatus } from '../models/payment-status.enum';
 import { Payment } from '../models/payment.entity';
@@ -97,3 +98,5 @@ export class PaymentView {
     };
   }
 }
+
+export class PaymentPageView extends PageViewOf(PaymentView) {}
