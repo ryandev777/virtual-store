@@ -1,0 +1,26 @@
+export enum NodeEnvironment {
+  Development = 'development',
+  Test = 'test',
+  Production = 'production',
+}
+
+export interface EnvironmentVariables {
+  NODE_ENV: NodeEnvironment;
+  APP_PORT: number;
+  LOG_LEVEL: string;
+  CORS_ORIGINS: string;
+  THROTTLE_TTL_MS: number;
+  THROTTLE_LIMIT: number;
+  API_KEY: string;
+  WEBHOOK_SECRET: string;
+  DB_HOST: string;
+  DB_PORT: number;
+  DB_USER: string;
+  DB_PASSWORD: string;
+  DB_NAME: string;
+  GATEWAY_BASE_URL: string;
+  GATEWAY_TOKEN: string;
+  GATEWAY_TIMEOUT_MS: number;
+  GATEWAY_MAX_RETRIES: number;
+  GATEWAY_RETRY_DELAY_MS: number;
+}
