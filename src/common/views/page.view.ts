@@ -23,10 +23,14 @@ export interface Page<T> {
 
 export function PageViewOf<T>(itemView: Type<T>): Type<Page<T>> {
   class PageView implements Page<T> {
-    @ApiProperty({ type: itemView, isArray: true })
+    @ApiProperty({
+      description: 'Itens da página atual.',
+      type: itemView,
+      isArray: true,
+    })
     data!: T[];
 
-    @ApiProperty({ type: PageMetaView })
+    @ApiProperty({ description: 'Dados da paginação.', type: PageMetaView })
     meta!: PageMetaView;
   }
   return PageView;

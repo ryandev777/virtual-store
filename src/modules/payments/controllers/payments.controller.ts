@@ -64,6 +64,15 @@ const GATEWAY_ERRORS: Omit<ErrorResponseDoc, 'path'>[] = [
   },
 ];
 
+function invalidIdDoc(action: string): ErrorResponseDoc {
+  return {
+    status: HttpStatus.BAD_REQUEST,
+    description: 'O identificador não é um UUID válido.',
+    message: 'O identificador informado deve ser um UUID válido.',
+    path: `/api/v1/payments/abc/${action}`,
+  };
+}
+
 function gatewayErrorDocs(
   action: string,
   consequence: string,
@@ -158,6 +167,7 @@ export class PaymentsController {
   @ApiParam(PAYMENT_ID_PARAM)
   @ApiOkResponse({ description: 'Pagamento cancelado.', type: PaymentView })
   @ApiErrorResponses(
+    invalidIdDoc('cancel'),
     { ...NOT_FOUND_DOC, path: `${ACTION_PATH_EXAMPLE}/cancel` },
     {
       status: HttpStatus.CONFLICT,
@@ -186,6 +196,7 @@ export class PaymentsController {
   @ApiParam(PAYMENT_ID_PARAM)
   @ApiOkResponse({ description: 'Pagamento reembolsado.', type: PaymentView })
   @ApiErrorResponses(
+    invalidIdDoc('refund'),
     { ...NOT_FOUND_DOC, path: `${ACTION_PATH_EXAMPLE}/refund` },
     {
       status: HttpStatus.CONFLICT,
@@ -216,6 +227,7 @@ export class PaymentsController {
     type: PaymentSyncView,
   })
   @ApiErrorResponses(
+    invalidIdDoc('sync'),
     { ...NOT_FOUND_DOC, path: `${ACTION_PATH_EXAMPLE}/sync` },
     {
       status: HttpStatus.CONFLICT,
@@ -247,6 +259,7 @@ export class PaymentsController {
     type: PaymentView,
   })
   @ApiErrorResponses(
+    invalidIdDoc('retry'),
     { ...NOT_FOUND_DOC, path: `${ACTION_PATH_EXAMPLE}/retry` },
     {
       status: HttpStatus.CONFLICT,
