@@ -1,0 +1,25 @@
+name: virtual-store
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: virtual-store-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - '${DB_HOST_PORT:-5433}:5432'
+    volumes:
+      - virtual-store-pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/create-test-database.sh:/docker-entrypoint-initdb.d/create-test-database.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  virtual-store-pgdata:
+    name: virtual-store-pgdata
