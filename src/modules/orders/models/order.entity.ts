@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Payment } from '../../payments/models/payment.entity';
 import { OrderItem } from './order-item.entity';
 import { OrderStatus } from './order-status.enum';
 
@@ -35,6 +36,9 @@ export class Order {
 
   @OneToMany(() => OrderItem, (item) => item.order, { cascade: ['insert'] })
   items!: OrderItem[];
+
+  @OneToMany(() => Payment, (payment) => payment.order)
+  payments!: Payment[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
