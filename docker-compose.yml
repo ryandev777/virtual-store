@@ -20,6 +20,24 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: .
+    image: virtual-store-api
+    container_name: virtual-store-api
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      APP_PORT: 3000
+      LOG_FORMAT: json
+    ports:
+      - '${API_HOST_PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   virtual-store-pgdata:
     name: virtual-store-pgdata
