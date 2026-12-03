@@ -137,6 +137,8 @@ curl -s "$API/orders/<id do pedido>" -H "x-api-key: $KEY"
 curl -s "$API/payments/<id do pagamento>" -H "x-api-key: $KEY"
 ```
 
+> **Use uma `Idempotency-Key` nova a cada pagamento.** No Swagger o campo vem com um UUID de exemplo. Repetir uma chave já usada em outro pedido, ou com outro corpo, retorna **409** de propósito: é a proteção contra cobrança duplicada, não um bug (veja [Idempotência](#idempotência)). Repetir a chave com o mesmo pedido e o mesmo corpo devolve o mesmo pagamento com **200**, sem nova cobrança.
+
 O seed inclui produtos para testar os casos de erro: **"Moletom Edição Limitada"** (sem estoque) e **"Relógio Clássico (descontinuado)"** (inativo).
 
 ## Endpoints
