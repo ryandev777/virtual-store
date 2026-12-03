@@ -16,11 +16,12 @@ export interface StatusChange {
   failureReason?: string;
 }
 
-const FAILURE_REASON_BY_GATEWAY_STATUS: Partial<Record<PaymentStatus, string>> =
-  {
-    [PaymentStatus.Declined]: 'Pagamento recusado pelo gateway.',
-    [PaymentStatus.Failed]: 'O gateway informou falha no processamento.',
-  };
+export const FAILURE_REASON_BY_GATEWAY_STATUS: Partial<
+  Record<PaymentStatus, string>
+> = {
+  [PaymentStatus.Declined]: 'Pagamento recusado pelo gateway.',
+  [PaymentStatus.Failed]: 'O gateway informou falha no processamento.',
+};
 
 @Injectable()
 export class PaymentTransitionService {

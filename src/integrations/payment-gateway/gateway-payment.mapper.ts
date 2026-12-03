@@ -16,6 +16,16 @@ const STATUS_FROM_GATEWAY: Readonly<Record<string, PaymentStatus>> = {
   expired: PaymentStatus.Expired,
 };
 
+export const GATEWAY_STATUSES = Object.keys(STATUS_FROM_GATEWAY);
+
+export function paymentStatusFromGateway(
+  gatewayStatus: string,
+): PaymentStatus | undefined {
+  return Object.hasOwn(STATUS_FROM_GATEWAY, gatewayStatus)
+    ? STATUS_FROM_GATEWAY[gatewayStatus]
+    : undefined;
+}
+
 interface RawGatewayPayment extends Record<string, unknown> {
   id: string;
   status: string;
@@ -28,7 +38,7 @@ export function toGatewayPayment(data: unknown): GatewayPayment {
     );
   }
 
-  const status = STATUS_FROM_GATEWAY[data.status];
+  const status = paymentStatusFromGateway(data.status);
   if (!status) {
     throw PaymentGatewayException.rejected(
       `Status desconhecido retornado pelo gateway: ${data.status}.`,

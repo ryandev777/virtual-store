@@ -11,6 +11,7 @@ export const ValidationMessage = {
   EMAIL: 'deve ser um e-mail válido.',
   BOOLEAN: "deve ser 'true' ou 'false'.",
   ENUM: 'deve ser um destes valores: $constraint2.',
+  IN: 'deve ser um destes valores: $constraint1.',
   ISO_DATE: 'deve ser uma data no formato ISO 8601.',
   ARRAY: 'deve ser uma lista.',
   ARRAY_MIN_SIZE: 'deve ter pelo menos $constraint1 item(ns).',

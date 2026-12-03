@@ -23,5 +23,6 @@ import { PaymentsService } from './services/payments.service';
     PaymentRegistrationService,
     PaymentTransitionService,
   ],
+  exports: [PaymentTransitionService],
 })
 export class PaymentsModule {}

@@ -10,6 +10,7 @@ import { envValidationSchema } from './config/env.validation';
 import { buildDataSourceOptions } from './database/database-options';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { ProductsModule } from './modules/products/products.module';
 
 @Module({
@@ -34,6 +35,7 @@ import { ProductsModule } from './modules/products/products.module';
     ProductsModule,
     OrdersModule,
     PaymentsModule,
+    WebhooksModule,
   ],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },
