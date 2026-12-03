@@ -10,7 +10,11 @@ import { Request } from 'express';
 import { EnvironmentVariables } from '../../config/environment';
 import { ApiException } from '../exceptions/api.exception';
 import { secureCompare } from '../utils/secure-compare';
-import { API_KEY_HEADER, IS_PUBLIC_ROUTE } from './api-key.constants';
+import {
+  API_KEY_HEADER,
+  INVALID_API_KEY_MESSAGE,
+  IS_PUBLIC_ROUTE,
+} from './api-key.constants';
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
@@ -34,10 +38,7 @@ export class ApiKeyGuard implements CanActivate {
       .header(API_KEY_HEADER);
 
     if (!receivedKey || !secureCompare(receivedKey, this.apiKey)) {
-      throw new ApiException(
-        `Chave de API ausente ou inválida. Envie o header ${API_KEY_HEADER}.`,
-        HttpStatus.UNAUTHORIZED,
-      );
+      throw new ApiException(INVALID_API_KEY_MESSAGE, HttpStatus.UNAUTHORIZED);
     }
     return true;
   }

@@ -1,6 +1,7 @@
 export const ValidationMessage = {
   STRING: 'deve ser um texto.',
   NOT_EMPTY: 'não pode ser vazio.',
+  LENGTH: 'deve ter entre $constraint1 e $constraint2 caracteres.',
   MIN_LENGTH: 'deve ter no mínimo $constraint1 caracteres.',
   MAX_LENGTH: 'deve ter no máximo $constraint1 caracteres.',
   INTEGER: 'deve ser um número inteiro.',
