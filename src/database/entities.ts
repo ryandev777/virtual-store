@@ -1,3 +1,3 @@
-import { DataSourceOptions } from 'typeorm';
+import { Product } from '../modules/products/models/product.entity';
 
-export const entities: NonNullable<DataSourceOptions['entities']> = [];
+export const entities = [Product];

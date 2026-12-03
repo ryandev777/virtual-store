@@ -19,5 +19,7 @@ export function buildDataSourceOptions(
     migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
     migrationsTableName: 'migrations',
     synchronize: false,
+    uuidExtension: 'pgcrypto',
+    installExtensions: false,
   };
 }
