@@ -8,6 +8,7 @@ import {
 } from '../../../config/environment';
 import { isUniqueViolation } from '../../../database/postgres-errors';
 import {
+  type GatewayPayment,
   PAYMENT_GATEWAY,
   type PaymentGateway,
   SimulatedPaymentStatus,
@@ -15,19 +16,31 @@ import {
 import { PaymentGatewayException } from '../../../integrations/payment-gateway/payment-gateway.exception';
 import { CreatePaymentDto } from '../dtos/create-payment.dto';
 import { IdempotencyKeyReusedException } from '../exceptions/idempotency-key-reused.exception';
+import { PaymentNotFoundException } from '../exceptions/payment-not-found.exception';
+import { PaymentNotRegisteredException } from '../exceptions/payment-not-registered.exception';
 import { PaymentSubmissionFailedException } from '../exceptions/payment-submission-failed.exception';
 import { SimulationNotAllowedException } from '../exceptions/simulation-not-allowed.exception';
 import { PaymentEventSource } from '../models/payment-event-source.enum';
 import { PaymentStatus } from '../models/payment-status.enum';
 import { IDEMPOTENCY_KEY_CONSTRAINT, Payment } from '../models/payment.entity';
+import { SyncOutcome } from '../views/payment-sync.view';
 import { PaymentRegistrationService } from './payment-registration.service';
 import { hashPaymentRequest } from './payment-request-hash';
+import { assertCanTransition, canTransition } from './payment-state-machine';
 import { PaymentTransitionService } from './payment-transition.service';
 
 export interface PaymentCreationResult {
   payment: Payment;
   replayed: boolean;
 }
+
+export interface PaymentSyncResult {
+  outcome: SyncOutcome;
+  gatewayStatus: PaymentStatus;
+  payment: Payment;
+}
+
+type GatewayAction = (externalId: string) => Promise<GatewayPayment>;
 
 @Injectable()
 export class PaymentsService {
@@ -76,6 +89,83 @@ export class PaymentsService {
     };
   }
 
+  cancel(paymentId: string): Promise<Payment> {
+    return this.runGatewayAction(paymentId, PaymentStatus.Canceled, (id) =>
+      this.gateway.cancelPayment(id),
+    );
+  }
+
+  refund(paymentId: string): Promise<Payment> {
+    return this.runGatewayAction(paymentId, PaymentStatus.Refunded, (id) =>
+      this.gateway.refundPayment(id),
+    );
+  }
+
+  async retry(paymentId: string): Promise<Payment> {
+    const payment = await this.registration.reopenForRetry(paymentId);
+    return this.submitToGateway(payment);
+  }
+
+  async sync(paymentId: string): Promise<PaymentSyncResult> {
+    const payment = await this.findOrFail(paymentId);
+    const result = await this.gateway.getPayment(
+      this.requireExternalId(payment),
+    );
+    const gatewayStatus = result.status;
+
+    if (gatewayStatus === payment.status) {
+      return { outcome: SyncOutcome.Unchanged, gatewayStatus, payment };
+    }
+    if (!canTransition(payment.status, gatewayStatus)) {
+      this.logger.warn(
+        { paymentId, localStatus: payment.status, gatewayStatus },
+        'Gateway status ignored: not a valid transition',
+      );
+      return { outcome: SyncOutcome.Ignored, gatewayStatus, payment };
+    }
+    return {
+      outcome: SyncOutcome.Updated,
+      gatewayStatus,
+      payment: await this.transitions.applyGatewayResult(paymentId, result),
+    };
+  }
+
+  private async runGatewayAction(
+    paymentId: string,
+    targetStatus: PaymentStatus,
+    action: GatewayAction,
+  ): Promise<Payment> {
+    const payment = await this.findOrFail(paymentId);
+    assertCanTransition(payment.status, targetStatus);
+
+    const result = await action(this.requireExternalId(payment));
+    if (result.status !== targetStatus) {
+      throw PaymentGatewayException.rejected(
+        `O gateway confirmou o status '${result.status}' em vez de '${targetStatus}'.`,
+      );
+    }
+    return this.transitions.transition(paymentId, {
+      toStatus: targetStatus,
+      source: PaymentEventSource.Gateway,
+      payload: result.raw,
+    });
+  }
+
+  private async findOrFail(paymentId: string): Promise<Payment> {
+    const payment = await this.payments.findOneBy({ id: paymentId });
+    if (!payment) {
+      throw new PaymentNotFoundException(paymentId);
+    }
+    return payment;
+  }
+
+  private requireExternalId(payment: Payment): string {
+    if (!payment.externalId) {
+      throw new PaymentNotRegisteredException(payment.id);
+    }
+    return payment.externalId;
+  }
+
   private async registerOrReplay(
     orderId: string,
     dto: CreatePaymentDto,
@@ -120,15 +210,17 @@ export class PaymentsService {
     simulatedStatus?: SimulatedPaymentStatus,
   ): Promise<Payment> {
     try {
-      const result = await this.gateway.createPayment({
-        reference: payment.id,
-        amountCents: payment.amountCents,
-        currency: payment.currency,
-        method: payment.method,
-        description: `Pedido ${payment.orderId} - loja-virtual`,
-        metadata: { orderId: payment.orderId, paymentId: payment.id },
-        simulatedStatus,
-      });
+      const result = payment.externalId
+        ? await this.gateway.retryPayment(payment.externalId)
+        : await this.gateway.createPayment({
+            reference: payment.id,
+            amountCents: payment.amountCents,
+            currency: payment.currency,
+            method: payment.method,
+            description: `Pedido ${payment.orderId} - loja-virtual`,
+            metadata: { orderId: payment.orderId, paymentId: payment.id },
+            simulatedStatus,
+          });
       return await this.transitions.applyGatewayResult(payment.id, result);
     } catch (error) {
       if (!(error instanceof PaymentGatewayException)) {

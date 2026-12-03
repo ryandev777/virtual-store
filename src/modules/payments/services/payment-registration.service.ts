@@ -16,6 +16,7 @@ import {
   ONE_ACTIVE_PAYMENT_PER_ORDER_INDEX,
   Payment,
 } from '../models/payment.entity';
+import { assertCanTransition } from './payment-state-machine';
 import { PaymentTransitionService } from './payment-transition.service';
 
 export interface PaymentRegistration {
@@ -62,11 +63,28 @@ export class PaymentRegistrationService {
         };
       });
     } catch (error) {
-      if (isUniqueViolation(error, ONE_ACTIVE_PAYMENT_PER_ORDER_INDEX)) {
-        throw new ActivePaymentExistsException(registration.orderId);
-      }
-      throw error;
+      throw this.translateActivePaymentViolation(error, registration.orderId);
     }
+  }
+
+  reopenForRetry(paymentId: string): Promise<Payment> {
+    return this.dataSource.transaction(async (manager) => {
+      const payment = await this.transitions.lockPayment(manager, paymentId);
+      assertCanTransition(payment.status, PaymentStatus.Pending);
+      await this.assertPayable(
+        manager,
+        await this.lockOrder(manager, payment.orderId),
+      );
+      try {
+        return await this.transitions.changeStatus(manager, payment, {
+          toStatus: PaymentStatus.Pending,
+          source: PaymentEventSource.Api,
+          payload: { action: 'retry' },
+        });
+      } catch (error) {
+        throw this.translateActivePaymentViolation(error, payment.orderId);
+      }
+    });
   }
 
   private async lockOrder(
@@ -142,5 +160,13 @@ export class PaymentRegistrationService {
       items,
       items.map((item) => item.product),
     );
+  }
+  private translateActivePaymentViolation(
+    error: unknown,
+    orderId: string,
+  ): unknown {
+    return isUniqueViolation(error, ONE_ACTIVE_PAYMENT_PER_ORDER_INDEX)
+      ? new ActivePaymentExistsException(orderId)
+      : error;
   }
 }
