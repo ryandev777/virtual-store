@@ -2,7 +2,7 @@
 
 API HTTP de uma loja virtual que cria e consulta **transações de pagamento** integradas ao ambiente de **staging** do gateway Juntos se Faz. O fluxo é **produto → pedido → pagamento**, com foco em **consistência dos dados**: transações no banco, transições de status validadas, idempotência e nenhum pagamento duplicado ou inválido.
 
-> 🔗 **API hospedada:** _a definir_ (`https://…/docs`)
+> 🔗 **API hospedada:** https://virtualstore-api.devdigital.dev/docs
 >
 > 📘 **Documentação interativa (Swagger):** `http://localhost:3000/docs` depois de subir o projeto
 
