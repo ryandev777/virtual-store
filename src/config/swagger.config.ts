@@ -1,5 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import {
+  API_KEY_HEADER,
+  API_KEY_SECURITY_NAME,
+} from '../common/auth/api-key.constants';
 
 export const SWAGGER_PATH = 'docs';
 
@@ -26,6 +30,16 @@ export function setupSwagger(app: INestApplication): void {
     .setTitle('loja-virtual API')
     .setDescription(API_DESCRIPTION)
     .setVersion('1.0.0')
+    .addApiKey(
+      {
+        type: 'apiKey',
+        in: 'header',
+        name: API_KEY_HEADER,
+        description:
+          'Chave de API definida na variável API_KEY. Clique em Authorize e informe o valor para testar as rotas protegidas.',
+      },
+      API_KEY_SECURITY_NAME,
+    )
     .addTag(SwaggerTag.Products, 'Catálogo de produtos da loja.')
     .addTag(
       SwaggerTag.Orders,
