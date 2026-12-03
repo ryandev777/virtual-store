@@ -8,6 +8,7 @@ import { createValidationPipe } from './common/validation/validation.pipe';
 import { EnvironmentVariables } from './config/environment';
 import { envValidationSchema } from './config/env.validation';
 import { buildDataSourceOptions } from './database/database-options';
+import { ProductsModule } from './modules/products/products.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { buildDataSourceOptions } from './database/database-options';
           DB_NAME: config.get('DB_NAME', { infer: true }),
         }),
     }),
+    ProductsModule,
   ],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },
