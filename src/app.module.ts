@@ -2,16 +2,19 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { LoggerModule } from 'nestjs-pino';
 import { ApiKeyGuard } from './common/auth/api-key.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { createValidationPipe } from './common/validation/validation.pipe';
 import { EnvironmentVariables } from './config/environment';
 import { envValidationSchema } from './config/env.validation';
+import { buildLoggerParams } from './config/logger.config';
 import { buildDataSourceOptions } from './database/database-options';
+import { HealthModule } from './modules/health/health.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
-import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { ProductsModule } from './modules/products/products.module';
+import { WebhooksModule } from './modules/webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -20,6 +23,10 @@ import { ProductsModule } from './modules/products/products.module';
       cache: true,
       validationSchema: envValidationSchema,
       validationOptions: { abortEarly: false },
+    }),
+    LoggerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: buildLoggerParams,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -36,6 +43,7 @@ import { ProductsModule } from './modules/products/products.module';
     OrdersModule,
     PaymentsModule,
     WebhooksModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },

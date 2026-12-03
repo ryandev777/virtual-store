@@ -4,6 +4,11 @@ export enum NodeEnvironment {
   Production = 'production',
 }
 
+export enum LogFormat {
+  Json = 'json',
+  Pretty = 'pretty',
+}
+
 export interface DatabaseVariables {
   DB_HOST: string;
   DB_PORT: number;
@@ -16,6 +21,7 @@ export interface EnvironmentVariables extends DatabaseVariables {
   NODE_ENV: NodeEnvironment;
   APP_PORT: number;
   LOG_LEVEL: string;
+  LOG_FORMAT: LogFormat;
   CORS_ORIGINS: string;
   THROTTLE_TTL_MS: number;
   THROTTLE_LIMIT: number;

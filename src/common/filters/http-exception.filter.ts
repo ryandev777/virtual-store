@@ -84,16 +84,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
     request: Request,
     statusCode: number,
   ): void {
-    const error = exception instanceof Error ? exception : undefined;
     this.logger.error(
       {
         statusCode,
         method: request.method,
         path: request.originalUrl,
-        errorName: error?.name,
-        errorMessage: error?.message,
+        err: exception,
       },
-      error?.stack,
+      'Request failed with server error',
     );
   }
 }

@@ -2,6 +2,7 @@ import Joi from 'joi';
 import {
   DatabaseVariables,
   EnvironmentVariables,
+  LogFormat,
   NodeEnvironment,
 } from './environment';
 
@@ -26,6 +27,9 @@ export const envValidationSchema = Joi.object<EnvironmentVariables, true>({
   LOG_LEVEL: Joi.string()
     .valid('fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent')
     .default('info'),
+  LOG_FORMAT: Joi.string()
+    .valid(...Object.values(LogFormat))
+    .default(LogFormat.Json),
   CORS_ORIGINS: Joi.string().default('*'),
   THROTTLE_TTL_MS: Joi.number().integer().min(1000).default(60000),
   THROTTLE_LIMIT: Joi.number().integer().min(1).default(100),

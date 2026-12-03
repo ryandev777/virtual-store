@@ -4,6 +4,9 @@ import { DatabaseVariables } from '../config/environment';
 import { entities } from './entities';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
+const CONNECTION_TIMEOUT_MS = 5000;
+const QUERY_TIMEOUT_MS = 15000;
+
 export function buildDataSourceOptions(
   variables: DatabaseVariables,
 ): DataSourceOptions {
@@ -14,6 +17,7 @@ export function buildDataSourceOptions(
     username: variables.DB_USER,
     password: variables.DB_PASSWORD,
     database: variables.DB_NAME,
+    connectTimeoutMS: CONNECTION_TIMEOUT_MS,
     namingStrategy: new SnakeNamingStrategy(),
     entities,
     migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
@@ -21,5 +25,6 @@ export function buildDataSourceOptions(
     synchronize: false,
     uuidExtension: 'pgcrypto',
     installExtensions: false,
+    extra: { query_timeout: QUERY_TIMEOUT_MS },
   };
 }
